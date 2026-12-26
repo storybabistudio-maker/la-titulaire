@@ -313,7 +313,7 @@
 
   <script>
       // The URL to game.zip, relative to the URL of this file.
-      window.gameZipURL = 'game.zip?v=202612260310';
+      window.gameZipURL = 'game.zip?v=202612260325';
 
       // Register the service worker.
       if (navigator.serviceWorker) {
@@ -354,28 +354,39 @@
           f.id = 'sb-don';
           f.setAttribute('role', 'dialog');
           f.setAttribute('aria-label', 'Faire un don avec Wave');
+          var android = /android/i.test(navigator.userAgent), nav = android ? 'Chrome' : 'Safari';
+          var page = new URL('don.html', location.href).href;
           f.innerHTML = '<div><h2>Wave ne s\'ouvre pas depuis TikTok</h2>' +
-              '<ol><li>Copie le lien.</li><li>Ouvre Chrome ou Safari.</li><li>Colle le lien : Wave s\'ouvre.</li></ol>' +
-              '<input readonly aria-label="Lien Wave">' +
-              '<button type="button" class="sb-or">Copier le lien</button><p aria-live="polite"></p>' +
-              '<a target="_blank" rel="noopener">Essayer quand même ici</a>' +
+              (android ? '<a class="sb-or sb-chrome" target="_top">Ouvrir dans Chrome</a><p>Ou bien :</p>' : '') +
+              '<ol><li>Copie le lien.</li><li>Ouvre ' + nav + ' et colle-le tout en haut.</li>' +
+              '<li>Touche « Ouvrir Wave ».</li></ol>' +
+              '<input readonly aria-label="Lien de la page de don">' +
+              '<button type="button" class="sb-copier' + (android ? '' : ' sb-or') + '">Copier le lien</button><p class="sb-mot" aria-live="polite"></p>' +
+              '<a class="sb-direct" target="_blank" rel="noopener">Essayer quand même ici</a>' +
               '<button type="button" class="sb-fermer">Retour au jeu</button></div>';
-          var champ = f.querySelector('input'), mot = f.querySelector('p');
-          champ.value = lien;
-          f.querySelector('a').href = lien;
+          var champ = f.querySelector('input'), mot = f.querySelector('.sb-mot');
+          champ.value = page;
+          f.querySelector('.sb-direct').href = lien;
+          if (android) {
+              f.querySelector('.sb-chrome').href = 'intent://' + page.replace(/^https?:\/\//, '') +
+                  '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(page) + ';end';
+              f.querySelector('.sb-chrome').addEventListener('click', function () {
+                  try { window.goatcounter.count({ path: 'don/chrome', title: 'Page de don ouverte dans Chrome', event: true }); } catch (e) {}
+              });
+          }
           function dit(ok) {
-              mot.textContent = ok ? 'Lien copié. Ouvre Chrome ou Safari et colle-le.'
+              mot.textContent = ok ? 'Lien copié. Ouvre ' + nav + ' et colle-le.'
                                    : 'Appuie longtemps sur le lien pour le copier.';
               try { if (ok && window.goatcounter && window.goatcounter.count)
                   window.goatcounter.count({ path: 'don/copie', title: 'Lien de don copié (TikTok)', event: true }); } catch (e) {}
           }
-          f.querySelector('.sb-or').addEventListener('click', function () {
+          f.querySelector('.sb-copier').addEventListener('click', function () {
               var ok = false;
-              champ.focus(); champ.select(); champ.setSelectionRange(0, lien.length);
+              champ.focus(); champ.select(); champ.setSelectionRange(0, page.length);
               try { ok = document.execCommand('copy'); } catch (e) {}
               if (ok) return dit(true);
               if (navigator.clipboard && navigator.clipboard.writeText)
-                  navigator.clipboard.writeText(lien).then(function () { dit(true); }, function () { dit(false); });
+                  navigator.clipboard.writeText(page).then(function () { dit(true); }, function () { dit(false); });
               else dit(false);
           });
           f.querySelector('.sb-fermer').addEventListener('click', function () { f.remove(); });

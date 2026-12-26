@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120b07">
+<meta name="robots" content="noindex">
+<title>Soutenir La Titulaire</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 18px; color: #fff4dc;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: linear-gradient(rgba(18,11,7,.72), rgba(18,11,7,.9)), url(accueil-fond.webp) center top / cover no-repeat #120b07; }
+main { width: min(420px, 100%); padding: 22px 20px; text-align: center; background: #1d120c; border: 1px solid #4a3526; border-radius: 18px; }
+img { width: 170px; height: auto; }
+h1 { margin: 14px 0 10px; font-size: 24px; line-height: 1.2; color: #f5b301; }
+p { margin: 0 0 16px; font-size: 17px; line-height: 1.45; }
+a { display: block; padding: 15px; border-radius: 30px; background: #f5b301; color: #1a1208; font-size: 20px; font-weight: 800; text-decoration: none; }
+a small { display: block; font-size: 14px; font-weight: 600; }
+a:active { filter: brightness(.88); }
+.aide { margin: 16px 0 0; font-size: 14px; color: #d9ccb4; }
+@media (max-height: 430px) and (orientation: landscape) { body { padding: 10px 18px; } main { width: min(620px, 100%); padding: 14px 20px; } img { display: none; } h1 { margin: 0 0 6px; font-size: 21px; } p { margin-bottom: 10px; font-size: 15px; } a { padding: 10px; } .aide { margin-top: 10px; } }
+</style>
+</head>
+<body>
+<main>
+  <img src="accueil-logo.webp" alt="Storybabi : La Titulaire">
+  <h1 id="titre">Un petit geste pour le studio</h1>
+  <p>Si l'histoire t'a plu, donne ce que tu veux. Petit don, grand merci.</p>
+  <a id="wave" rel="noopener" href="https://pay.wave.com/m/M_ci_aNSlMaLDrZlX/c/ci/">Ouvrir Wave<small>Du vrai argent, montant libre</small></a>
+  <p class="aide">Il faut l'application Wave sur ce téléphone. Le don ne donne rien dans le jeu, qui reste gratuit. Moins de 18 ans : demande d'abord à un parent.</p>
+</main>
+<script>
+document.getElementById('wave').addEventListener('click', function () {
+  try { window.goatcounter.count({ path: 'don/wave', title: 'Bouton Ouvrir Wave touché', event: true }); } catch (e) {}
+  setTimeout(function () { document.getElementById('titre').textContent = 'Merci de penser à nous !'; }, 600);
+});
+</script>
+<script data-goatcounter="https://storybabi.goatcounter.com/count" data-goatcounter-settings='{"path":"don/page","title":"Page de don dans le navigateur"}' async src="count.js"></script>
+</body>
+</html>
