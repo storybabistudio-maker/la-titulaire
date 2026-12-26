@@ -211,6 +211,21 @@
     .sb-ligne { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 15px; font-weight: 600; }
     #sb-pct { color: #f5b301; }
     .sb-note { font-size: 13px; opacity: .75; margin: 12px 0 0; }
+    /* STORYBABI : don depuis TikTok */
+    #sb-don { position: fixed; inset: 0; z-index: 30; background: rgba(10,6,4,.88); color: #fff4dc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      display: flex; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box; overflow: auto; }
+    #sb-don > div { width: 100%; max-width: 420px; background: #1d120c; border: 1px solid #4a3526; border-radius: 18px;
+      padding: 22px 20px; box-sizing: border-box; margin: auto; }
+    #sb-don h2 { margin: 0 0 12px; font-size: 22px; color: #f5b301; }
+    #sb-don ol { margin: 0 0 16px; padding-left: 22px; font-size: 17px; line-height: 1.5; }
+    #sb-don input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px; border-radius: 10px;
+      border: 1px solid #6b4d36; background: #120b07; color: #fff4dc; -webkit-user-select: text; user-select: text; }
+    #sb-don button, #sb-don a { display: block; width: 100%; box-sizing: border-box; min-height: 50px; margin-top: 12px;
+      padding: 13px; border-radius: 25px; border: 1px solid #6b4d36; background: #2a1c13; color: #fff4dc;
+      font: 600 17px system-ui, -apple-system, Roboto, Arial, sans-serif; text-align: center; text-decoration: none; }
+    #sb-don .sb-or { background: #f5b301; color: #1a1208; border-color: #f5b301; font-weight: 800; }
+    #sb-don p { margin: 10px 0 0; font-size: 15px; min-height: 20px; color: #ffd35c; }
   </style>
 
 </head>
@@ -298,7 +313,7 @@
 
   <script>
       // The URL to game.zip, relative to the URL of this file.
-      window.gameZipURL = 'game.zip?v=202610270859';
+      window.gameZipURL = 'game.zip?v=202612260310';
 
       // Register the service worker.
       if (navigator.serviceWorker) {
@@ -330,6 +345,47 @@
   </script>
   <script data-goatcounter="https://storybabi.goatcounter.com/count" async src="count.js"></script>
   <script src="renpy-pre.js"></script>
+  <script>
+      // STORYBABI : renvoie 1 si le panneau est affiché (navigateur de TikTok), sinon 0
+      window.sbDonTikTok = function (lien) {
+          if (!/tiktok|musical_ly|bytedance|bytelocale|\btrill/i.test(navigator.userAgent)) return 0;
+          if (document.getElementById('sb-don')) return 1;
+          var f = document.createElement('div');
+          f.id = 'sb-don';
+          f.setAttribute('role', 'dialog');
+          f.setAttribute('aria-label', 'Faire un don avec Wave');
+          f.innerHTML = '<div><h2>Wave ne s\'ouvre pas depuis TikTok</h2>' +
+              '<ol><li>Copie le lien.</li><li>Ouvre Chrome ou Safari.</li><li>Colle le lien : Wave s\'ouvre.</li></ol>' +
+              '<input readonly aria-label="Lien Wave">' +
+              '<button type="button" class="sb-or">Copier le lien</button><p aria-live="polite"></p>' +
+              '<a target="_blank" rel="noopener">Essayer quand même ici</a>' +
+              '<button type="button" class="sb-fermer">Retour au jeu</button></div>';
+          var champ = f.querySelector('input'), mot = f.querySelector('p');
+          champ.value = lien;
+          f.querySelector('a').href = lien;
+          function dit(ok) {
+              mot.textContent = ok ? 'Lien copié. Ouvre Chrome ou Safari et colle-le.'
+                                   : 'Appuie longtemps sur le lien pour le copier.';
+              try { if (ok && window.goatcounter && window.goatcounter.count)
+                  window.goatcounter.count({ path: 'don/copie', title: 'Lien de don copié (TikTok)', event: true }); } catch (e) {}
+          }
+          f.querySelector('.sb-or').addEventListener('click', function () {
+              var ok = false;
+              champ.focus(); champ.select(); champ.setSelectionRange(0, lien.length);
+              try { ok = document.execCommand('copy'); } catch (e) {}
+              if (ok) return dit(true);
+              if (navigator.clipboard && navigator.clipboard.writeText)
+                  navigator.clipboard.writeText(lien).then(function () { dit(true); }, function () { dit(false); });
+              else dit(false);
+          });
+          f.querySelector('.sb-fermer').addEventListener('click', function () { f.remove(); });
+          ['touchstart', 'touchend', 'touchmove', 'mousedown', 'mouseup', 'mousemove', 'keydown', 'keyup'].forEach(function (ev) {
+              f.addEventListener(ev, function (e) { e.stopPropagation(); });
+          });
+          document.body.appendChild(f);
+          return 1;
+      };
+  </script>
   <script>
       // STORYBABI : quand Ren'Py a fini de démarrer, on fond la page d'accueil HTML
       (function () {
