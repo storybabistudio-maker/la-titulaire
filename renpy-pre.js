@@ -353,7 +353,7 @@ Module.preRun = Module.preRun || [ ];
 
         if (m) {
             dataDownloaded = parseInt(m[2]);
-            dataSize = parseInt(m[4]);
+            dataSize = Math.max(parseInt(m[4]), 15057379);
             updateDownloadProgress();
             return;
         }

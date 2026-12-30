@@ -255,13 +255,14 @@
           setInterval(function () { if (!fini && n < MSG.length - 2) msg.textContent = MSG[++n]; }, 3200);
           window.sbProgres = function (phase, fait, total) {
               if (!total) return;
-              if (phase === 'data') { plafond = 44; cible = Math.max(cible, 4 + 40 * fait / total); }
-              else { plafond = fait >= total ? 99 : 94; cible = Math.max(cible, 45 + 50 * fait / total); }
+              var part = Math.min(1, fait / total);   // jamais plus de 100 % (ticket T016)
+              if (phase === 'data') { plafond = 44; cible = Math.max(cible, 4 + 40 * part); }
+              else { plafond = part >= 1 ? 99 : 94; cible = Math.max(cible, 45 + 50 * part); }
           };
           setInterval(function () {
               if (fini) return;
               if (actuel >= cible - 0.5 && cible < plafond) cible += 0.04;
-              actuel += (cible - actuel) * 0.15;
+              actuel = Math.min(99, actuel + (cible - actuel) * 0.15);   // 100 % seulement quand le jeu est prêt
               jauge.style.width = actuel.toFixed(1) + '%';
               pct.textContent = Math.floor(actuel) + ' %';
               if (actuel > 95) msg.textContent = MSG[MSG.length - 1];
@@ -313,7 +314,7 @@
 
   <script>
       // The URL to game.zip, relative to the URL of this file.
-      window.gameZipURL = 'game.zip?v=202612261157';
+      window.gameZipURL = 'game.zip?v=202612301334';
 
       // Register the service worker.
       if (navigator.serviceWorker) {
